@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>起承转合 — แบบฝึกหัดการเขียนเรียงความภาษาจีน</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Noto Sans SC & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF8F5',
+            surface: '#FFFFFF',
+            sage: {
+              50: '#F2F6F3',
+              100: '#E1ECE4',
+              200: '#C4DACB',
+              400: '#6B9B79',
+              500: '#4A7C59',
+              600: '#3B6447',
+              700: '#2E4F38',
+            },
+            ink: '#2D3748',
+            muted: '#64748B',
+            borderWarm: '#E6E0D6',
+            accentAmber: '#C88D4B',
+          },
+          fontFamily: {
+            sans: ['Sarabun', 'Noto Sans SC', 'sans-serif'],
+            zh: ['Noto Sans SC', 'Sarabun', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 8px 30px rgba(45, 55, 72, 0.06)',
+            bubble: '0 10px 28px rgba(45, 55, 72, 0.14)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #2D3748;
+      font-family: 'Sarabun', 'Noto Sans SC', sans-serif;
+    }
+
+    /* Subtle lined paper effect */
+    .writing-textarea {
+      font-family: 'Noto Sans SC', 'Sarabun', sans-serif;
+      line-height: 1.95;
+      background-image: linear-gradient(to bottom, transparent calc(1.95em - 1px), rgba(226, 220, 210, 0.55) 1.95em);
+      background-size: 100% 1.95em;
+      background-attachment: local;
+    }
+    .writing-textarea:focus {
+      outline: none;
+    }
+
+    /* View fade transition */
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter {
+      animation: viewFade 0.22s ease-out;
+    }
+
+    /* Compact floating bubble animation */
+    @keyframes bubblePop {
+      from { opacity: 0; transform: translateY(5px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .bubble-animate {
+      animation: bubblePop 0.14s ease-out;
+    }
+
+    /* Print styling for PDF export */
+    @media print {
+      body { background: #FFFFFF !important; color: #1F2937 !important; }
+      .no-print { display: none !important; }
+      #print-report-container {
+        display: block !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================== MINIMAL TOP NAVIGATION BAR ===================== -->
+  <header class="no-print sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur border-b border-borderWarm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <button type="button" onclick="navigateTo('index')" class="flex items-center gap-2.5 text-left group">
+        <div class="w-9 h-9 rounded-xl bg-sage-500 text-white flex items-center justify-center font-zh font-bold text-base shadow-sm group-hover:bg-sage-600 transition">
+          文
+        </div>
+        <div class="leading-tight">
+          <div class="text-base sm:text-lg font-bold text-ink">
+            <span class="font-zh text-sage-600">起承转合</span> ฝึกเขียนจีน
+          </div>
+          <div class="text-[11px] text-muted hidden sm:block">ไม่เก็บข้อมูลลงเครื่อง (In-Memory Only)</div>
+        </div>
+      </button>
+
+      <nav class="flex items-center gap-1.5 sm:gap-2">
+        <button id="nav-index" type="button" onclick="navigateTo('index')"
+          class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition">
+          หน้าหลัก
+        </button>
+        <button id="nav-guide" type="button" onclick="navigateTo('guide')"
+          class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition">
+          หนังสือเรียน
+        </button>
+        <button id="nav-write" type="button" onclick="navigateTo('write')"
+          class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition hidden sm:inline-flex">
+          หน้าเขียน
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================== GLOBAL TOAST (No alert/confirm) ===================== -->
+  <div class="no-print max-w-5xl w-full mx-auto px-4 sm:px-6 mt-3">
+    <div id="toast-banner" class="hidden rounded-xl border px-4 py-2.5 text-sm flex items-center justify-between gap-3 shadow-sm">
+      <span id="toast-text"></span>
+      <button id="toast-close" type="button" class="text-xs opacity-70 hover:opacity-100">ปิด</button>
+    </div>
+  </div>
+
+  <!-- ===================== VIEW 1: INDEX (หน้าหลัก) ===================== -->
+  <main id="view-index" class="no-print flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8 view-enter">
+
+    <!-- Hero / Welcome & Guide Tab -->
+    <section class="bg-surface rounded-3xl border border-borderWarm shadow-soft p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="space-y-3 max-w-2xl">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sage-50 border border-sage-200 text-sage-700 text-xs font-medium">
+          🌿 แบบฝึกหัดการเขียนเรียงความภาษาจีนตัวย่อ (作文)
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-bold text-ink leading-snug">
+          ฝึกแต่งเรื่องอย่างเป็นระบบ<br />ตามโครงสร้าง <span class="font-zh text-sage-600">起承转合</span>
+        </h1>
+        <p class="text-sm sm:text-base text-muted leading-relaxed">
+          เปลี่ยนจากการเล่าเรื่องไปเรื่อยๆ สู่การเขียนจีนที่กระชับ มีจุดพลิกผัน และจบด้วยข้อคิดที่ทรงพลัง พร้อมบับเบิ้ลช่วยแนะนำคำเชื่อมและคำศัพท์ที่ปรับตามประโยคล่าสุดของคุณแบบเรียลไทม์
+        </p>
+
+        <div class="pt-2 flex flex-wrap items-center gap-3">
+          <button type="button" onclick="navigateTo('guide')"
+            class="px-5 py-2.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+            <span>📖 เปิดหนังสือเรียนการเขียน <span class="font-zh font-normal">(写作指南)</span></span>
+          </button>
+          <a href="#exercise-menu"
+            class="px-5 py-2.5 rounded-xl border border-sage-200 bg-sage-50 hover:bg-sage-100 text-sage-700 text-sm font-semibold transition">
+            เลือกโจทย์เริ่มเขียน ↓
+          </a>
+        </div>
+      </div>
+
+      <!-- Mini visual badge -->
+      <div class="hidden md:grid grid-cols-2 gap-2.5 shrink-0 w-52">
+        <div class="rounded-2xl bg-[#F2F6F3] border border-sage-100 p-3 text-center">
+          <div class="font-zh text-2xl font-bold text-[#4A7C59]">起</div>
+          <div class="text-xs text-muted">เปิดเรื่อง 25%</div>
+        </div>
+        <div class="rounded-2xl bg-[#EEF3EF] border border-sage-100 p-3 text-center">
+          <div class="font-zh text-2xl font-bold text-[#3B6447]">承</div>
+          <div class="text-xs text-muted">สานต่อ 30%</div>
+        </div>
+        <div class="rounded-2xl bg-[#FAF3E8] border border-amber-200/60 p-3 text-center">
+          <div class="font-zh text-2xl font-bold text-[#C88D4B]">转</div>
+          <div class="text-xs text-muted">พลิกผัน 25%</div>
+        </div>
+        <div class="rounded-2xl bg-[#E8EFEA] border border-sage-200 p-3 text-center">
+          <div class="font-zh text-2xl font-bold text-[#2E4F38]">合</div>
+          <div class="text-xs text-muted">สรุป 20%</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Exercise Menu (เลือกโจทย์ + อื่นๆ โจทย์ตั้งเอง) -->
+    <section id="exercise-menu" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-bold text-ink">
+            เมนูเริ่มแบบฝึกหัด <span class="font-zh text-muted font-normal text-base">(选择题目)</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-muted">คลิกเลือกโจทย์ภาพด้านล่าง หรือตั้งหัวข้อเรื่องด้วยตัวเองเพื่อเข้าสู่หน้าเขียน</p>
+        </div>
+      </div>
+
+      <div id="index-prompt-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated by JS: 4 preset SVG prompts + 1 custom topic card -->
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== VIEW 2: TEXTBOOK / GUIDE (หนังสือเรียนการเขียน) ===================== -->
+  <main id="view-guide" class="no-print hidden flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 view-enter">
+    <div class="flex items-center justify-between gap-3">
+      <button type="button" onclick="navigateTo('index')"
+        class="px-3.5 py-1.5 rounded-full border border-borderWarm bg-white hover:bg-sage-50 text-sm text-ink transition">
+        ← กลับหน้าหลัก (Index)
+      </button>
+      <span class="text-xs text-muted font-zh">写作指南 • คู่มือการเขียน</span>
+    </div>
+
+    <section class="bg-surface rounded-3xl border border-borderWarm shadow-soft p-6 sm:p-8 space-y-6">
+      <div class="border-b border-borderWarm pb-4">
+        <h1 class="text-2xl font-bold text-ink">
+          หนังสือเรียนการเขียน <span class="font-zh text-sage-600">起承转合</span>
+        </h1>
+        <p class="text-sm text-muted mt-1">
+          เข้าใจหัวใจของการแต่งเรื่องภาษาจีนเชิงวิชาการ (作文) ให้กระชับ คมคาย และมีข้อคิดจบเรื่อง
+        </p>
+      </div>
+
+      <!-- 4 Stages Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="rounded-2xl border border-sage-200 bg-[#F4F8F5] p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-zh font-bold text-lg text-[#4A7C59]">起 — เปิดเรื่อง</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-white text-sage-700 border border-sage-200">20–25%</span>
+          </div>
+          <p class="text-sm text-ink/90 leading-relaxed">เข้าประเด็นทันที บอกเวลา สถานที่ และปมเล็กๆ ของเรื่อง ไม่ต้องเกริ่นนำเยิ่นเย้อ</p>
+          <p class="text-xs text-muted"><strong>คำเชื่อมแนะนำ:</strong> 昨天 (เมื่อวาน), 突然 (ทันใดนั้น), 刚…就… (พอ…ก็…)</p>
+        </div>
+
+        <div class="rounded-2xl border border-sage-200 bg-[#EEF4F0] p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-zh font-bold text-lg text-[#3B6447]">承 — สานต่อ</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-white text-sage-700 border border-sage-200">30–35%</span>
+          </div>
+          <p class="text-sm text-ink/90 leading-relaxed">ขยายรายละเอียดจากตอนเปิด บรรยายเหตุการณ์และความรู้สึกอย่างมีเหตุมีผล</p>
+          <p class="text-xs text-muted"><strong>คำเชื่อมแนะนำ:</strong> 因为…所以… (เพราะ…ดังนั้น…), 越来越 (ยิ่งขึ้นเรื่อยๆ)</p>
+        </div>
+
+        <div class="rounded-2xl border border-amber-200 bg-[#FBF6EE] p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-zh font-bold text-lg text-[#B07838]">转 — พลิกผัน</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-white text-[#9C6930] border border-amber-200">20–25%</span>
+          </div>
+          <p class="text-sm text-ink/90 leading-relaxed"><strong>จุดสำคัญที่สุด!</strong> สร้างจุดหักมุม เหตุการณ์คาดไม่ถึง หรือการเปลี่ยนมุมมองทางอารมณ์</p>
+          <p class="text-xs text-muted"><strong>คำเชื่อมแนะนำ:</strong> 但是 (แต่ว่า), 没想到 (คิดไม่ถึงว่า), 就在这时 (ในเวลานั้นเอง)</p>
+        </div>
+
+        <div class="rounded-2xl border border-sage-200 bg-[#EBF1ED] p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-zh font-bold text-lg text-[#2E4F38]">合 — สรุป &amp; 升华</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-white text-sage-700 border border-sage-200">20%</span>
+          </div>
+          <p class="text-sm text-ink/90 leading-relaxed">ปิดเรื่องให้ครบวงจร พร้อม <strong>升华 (ยกระดับความคิด)</strong> ดึงจากเรื่องเล็กสู่ข้อคิดชีวิตที่กินใจ</p>
+          <p class="text-xs text-muted"><strong>คำเชื่อมแนะนำ:</strong> 我明白了 (ฉันเข้าใจแล้วว่า), 不仅…而且… (ไม่เพียงแต่…แต่ยัง…)</p>
+        </div>
+      </div>
+
+      <!-- Comparison Table: Chinese vs Thai -->
+      <div class="space-y-2.5 pt-2">
+        <h2 class="text-base font-bold text-ink">เปรียบเทียบ: การเขียนจีน (起承转合) vs การเล่าเรื่องแบบไทยทั่วไป</h2>
+        <div class="overflow-x-auto rounded-2xl border border-borderWarm">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-[#FAF8F5] text-ink border-b border-borderWarm">
+              <tr>
+                <th class="px-4 py-2.5 font-semibold">มิติ</th>
+                <th class="px-4 py-2.5 font-semibold text-sage-700">ภาษาจีน (เชิงวิชาการ)</th>
+                <th class="px-4 py-2.5 font-semibold text-muted">ภาษาไทย (ทั่วไป)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-borderWarm bg-white">
+              <tr>
+                <td class="px-4 py-2.5 font-medium">โครงสร้าง</td>
+                <td class="px-4 py-2.5">เน้น 起承转合 ต้องมีจุดพลิกผันชัด</td>
+                <td class="px-4 py-2.5 text-muted">ยืดหยุ่น เล่าต่อเนื่องตามอารมณ์ได้</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-2.5 font-medium">ตอนจบ</td>
+                <td class="px-4 py-2.5">ขมวดปมและยกระดับข้อคิด (升华)</td>
+                <td class="px-4 py-2.5 text-muted">จบตามเหตุการณ์จริงหรือปลายเปิดได้</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-2.5 font-medium">คำเชื่อม</td>
+                <td class="px-4 py-2.5">ใช้เป็นคู่เพื่อล็อกตรรกะ (因为…所以…)</td>
+                <td class="px-4 py-2.5 text-muted">ใช้เชื่อมไหลต่อเนื่อง (แล้วก็, ก็เลย)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="navigateTo('index')"
+          class="px-5 py-2.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-semibold shadow-sm transition">
+          ← กลับไปเลือกโจทย์เริ่มเขียน
+        </button>
+        <span class="text-xs text-muted">Tip: ในหน้าเขียน บับเบิ้ลคำแนะนำจะขึ้นแค่ 3 คำ (เชื่อม 2 + ศัพท์ 1) เพื่อไม่ให้รกสายตา</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== VIEW 3: WRITE (หน้าเขียนแบบฝึกหัด) ===================== -->
+  <main id="view-write" class="no-print hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5 view-enter">
+
+    <!-- Top Action Row -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <button type="button" onclick="navigateTo('index')"
+        class="px-3.5 py-1.5 rounded-full border border-borderWarm bg-white hover:bg-sage-50 text-sm text-ink transition">
+        ← กลับหน้าหลัก (Index)
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button id="toggle-bubble-btn" type="button"
+          class="px-3 py-1.5 rounded-full text-xs font-medium border border-sage-200 bg-sage-50 text-sage-700 hover:bg-sage-100 transition flex items-center gap-1.5">
+          <span id="bubble-status-dot" class="w-2 h-2 rounded-full bg-sage-500"></span>
+          <span>บับเบิ้ล 3 คำ: <strong id="bubble-status-text">เปิด</strong></span>
+        </button>
+        <button id="reset-btn" type="button"
+          class="px-3 py-1.5 rounded-full text-xs font-medium border border-borderWarm bg-white text-muted hover:text-ink transition">
+          ล้างข้อความ
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Prompt Banner -->
+    <section class="bg-surface rounded-2xl border border-borderWarm shadow-soft p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+      <div id="write-prompt-media" class="w-full sm:w-44 shrink-0"></div>
+      <div class="flex-1 space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2 py-0.5 rounded-full bg-sage-50 border border-sage-200 text-sage-700 text-[11px] font-medium">โจทย์ปัจจุบัน</span>
+          <span id="write-prompt-zh" class="font-zh font-bold text-lg text-ink"></span>
+        </div>
+        <div id="write-prompt-th" class="text-sm font-medium text-muted"></div>
+        <p id="write-prompt-hint" class="text-xs text-ink/80 leading-relaxed pt-1"></p>
+      </div>
+    </section>
+
+    <!-- Progress & Word Count -->
+    <section class="bg-surface rounded-2xl border border-borderWarm shadow-soft p-4 sm:p-5">
+      <div class="flex flex-wrap items-end justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-ink">
+            ความคืบหน้าจำนวนตัวอักษรจีน <span class="font-zh text-muted font-normal text-xs">(字数进度)</span>
+          </h2>
+          <p class="text-[11px] text-muted">นับเฉพาะตัวอักษรจีนจริง • แนะนำรวม 120–200 ตัว</p>
+        </div>
+        <div class="text-right">
+          <div class="text-xl sm:text-2xl font-bold text-sage-600 font-zh leading-none">
+            <span id="total-chars">0</span>
+            <span class="text-xs font-normal text-muted">/ 160 字</span>
+          </div>
+          <p id="overall-progress-label" class="text-[11px] text-muted mt-0.5">เริ่มเขียนที่ช่อง 起 ด้านล่างได้เลยครับ</p>
+        </div>
+      </div>
+
+      <div class="w-full h-3 rounded-full bg-[#EFECE6] overflow-hidden flex border border-borderWarm/70">
+        <div id="bar-qi" class="h-full bg-[#6B9B79] transition-all duration-300" style="width: 0%"></div>
+        <div id="bar-cheng" class="h-full bg-[#4A7C59] transition-all duration-300" style="width: 0%"></div>
+        <div id="bar-zhuan" class="h-full bg-[#C88D4B] transition-all duration-300" style="width: 0%"></div>
+        <div id="bar-he" class="h-full bg-[#2E4F38] transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+        <div class="rounded-xl border border-borderWarm bg-[#FAF8F5] px-3 py-1.5 flex items-center justify-between">
+          <span class="text-xs font-bold text-[#4A7C59] font-zh">起 เปิด</span>
+          <span id="count-qi" class="text-sm font-bold font-zh text-ink">0</span>
+        </div>
+        <div class="rounded-xl border border-borderWarm bg-[#FAF8F5] px-3 py-1.5 flex items-center justify-between">
+          <span class="text-xs font-bold text-[#3B6447] font-zh">承 สาน</span>
+          <span id="count-cheng" class="text-sm font-bold font-zh text-ink">0</span>
+        </div>
+        <div class="rounded-xl border border-borderWarm bg-[#FAF8F5] px-3 py-1.5 flex items-center justify-between">
+          <span class="text-xs font-bold text-[#B07838] font-zh">转 พลิก</span>
+          <span id="count-zhuan" class="text-sm font-bold font-zh text-ink">0</span>
+        </div>
+        <div class="rounded-xl border border-borderWarm bg-[#FAF8F5] px-3 py-1.5 flex items-center justify-between">
+          <span class="text-xs font-bold text-[#2E4F38] font-zh">合 สรุป</span>
+          <span id="count-he" class="text-sm font-bold font-zh text-ink">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Unified Writing Paper + Minimal 3-Item Floating Bubble -->
+    <section class="relative bg-surface rounded-2xl border border-borderWarm shadow-soft overflow-visible">
+      <div id="paper-wrapper" class="relative divide-y divide-dashed divide-borderWarm">
+
+        <!-- 起 -->
+        <div class="p-4 sm:p-5 transition-colors focus-within:bg-sage-50/30">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <label for="input-qi" class="flex items-center gap-2 text-sm font-bold text-sage-700 cursor-pointer">
+              <span class="w-6 h-6 rounded-md bg-[#6B9B79] text-white font-zh flex items-center justify-center text-xs">起</span>
+              <span>เปิดเรื่อง</span>
+              <span class="text-xs font-normal text-muted">— เวลา สถานที่ และจุดตั้งต้น</span>
+            </label>
+            <span id="status-qi" class="text-[11px] px-2 py-0.5 rounded-full bg-[#F3F0EA] text-muted">0 / 20–40 字</span>
+          </div>
+          <textarea id="input-qi" data-stage="qi" rows="3"
+            placeholder="例如：昨天放学的时候，天突然下起了大雨……"
+            class="writing-textarea w-full resize-y bg-transparent text-base sm:text-lg text-ink placeholder:text-[#B5AEA2] rounded-lg px-2 py-1"></textarea>
+        </div>
+
+        <!-- 承 -->
+        <div class="p-4 sm:p-5 transition-colors focus-within:bg-sage-50/30">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <label for="input-cheng" class="flex items-center gap-2 text-sm font-bold text-sage-700 cursor-pointer">
+              <span class="w-6 h-6 rounded-md bg-[#4A7C59] text-white font-zh flex items-center justify-center text-xs">承</span>
+              <span>สานต่อ</span>
+              <span class="text-xs font-normal text-muted">— ขยายรายละเอียดและอารมณ์</span>
+            </label>
+            <span id="status-cheng" class="text-[11px] px-2 py-0.5 rounded-full bg-[#F3F0EA] text-muted">0 / 40–60 字</span>
+          </div>
+          <textarea id="input-cheng" data-stage="cheng" rows="4"
+            placeholder="例如：因为雨越下越大，所以我一个人站在门口，心里很着急……"
+            class="writing-textarea w-full resize-y bg-transparent text-base sm:text-lg text-ink placeholder:text-[#B5AEA2] rounded-lg px-2 py-1"></textarea>
+        </div>
+
+        <!-- 转 -->
+        <div class="p-4 sm:p-5 transition-colors focus-within:bg-amber-50/25">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <label for="input-zhuan" class="flex items-center gap-2 text-sm font-bold text-[#9C6930] cursor-pointer">
+              <span class="w-6 h-6 rounded-md bg-[#C88D4B] text-white font-zh flex items-center justify-center text-xs">转</span>
+              <span>พลิกผัน</span>
+              <span class="text-xs font-normal text-muted">— จุดเปลี่ยนหรือเหตุการณ์คาดไม่ถึง</span>
+            </label>
+            <span id="status-zhuan" class="text-[11px] px-2 py-0.5 rounded-full bg-[#F3F0EA] text-muted">0 / 30–50 字</span>
+          </div>
+          <textarea id="input-zhuan" data-stage="zhuan" rows="3"
+            placeholder="例如：就在这时，没想到保安爷爷走了过来，把伞递给了我……"
+            class="writing-textarea w-full resize-y bg-transparent text-base sm:text-lg text-ink placeholder:text-[#B5AEA2] rounded-lg px-2 py-1"></textarea>
+        </div>
+
+        <!-- 合 -->
+        <div class="p-4 sm:p-5 transition-colors focus-within:bg-sage-50/30">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <label for="input-he" class="flex items-center gap-2 text-sm font-bold text-[#2E4F38] cursor-pointer">
+              <span class="w-6 h-6 rounded-md bg-[#2E4F38] text-white font-zh flex items-center justify-center text-xs">合</span>
+              <span>สรุปและยกระดับความคิด (升华)</span>
+              <span class="text-xs font-normal text-muted">— ปิดเรื่องด้วยข้อคิด</span>
+            </label>
+            <span id="status-he" class="text-[11px] px-2 py-0.5 rounded-full bg-[#F3F0EA] text-muted">0 / 30–50 字</span>
+          </div>
+          <textarea id="input-he" data-stage="he" rows="3"
+            placeholder="例如：我明白了，小小的善意不仅能帮助别人，而且能温暖人心。"
+            class="writing-textarea w-full resize-y bg-transparent text-base sm:text-lg text-ink placeholder:text-[#B5AEA2] rounded-lg px-2 py-1"></textarea>
+        </div>
+
+        <!-- REFINED COMPACT 3-PILL FLOATING SUGGESTION BUBBLE -->
+        <div id="suggestion-bubble"
+          class="hidden absolute z-40 bg-white/98 backdrop-blur border border-sage-200 rounded-2xl shadow-bubble p-1.5 flex items-center gap-1.5 bubble-animate max-w-[95vw] overflow-x-auto">
+          <!-- Exactly 3 pills injected here: Connector 1, Connector 2, Vocabulary -->
+        </div>
+      </div>
+
+      <!-- Submit Bar -->
+      <div class="px-5 py-4 bg-[#FCFAF7] border-t border-borderWarm rounded-b-2xl flex flex-wrap items-center justify-between gap-3">
+        <span class="text-xs text-muted">บับเบิ้ลจะแสดงแค่ <strong>3 คำ</strong> (คำเชื่อม 2 • คำศัพท์ 1) ปรับตามประโยคล่าสุดของคุณ</span>
+        <button id="submit-ai-btn" type="button"
+          class="px-5 py-2.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white font-semibold text-sm shadow-sm transition flex items-center gap-2 disabled:opacity-60">
+          <span>ส่งงานให้ AI ตรวจ <span class="font-zh font-normal">(提交检查)</span></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- AI Result Section -->
+    <section id="ai-result-section" class="hidden bg-surface rounded-2xl border border-sage-200 shadow-soft p-5 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-start justify-between gap-4 border-b border-borderWarm pb-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-sage-50 text-sage-700 border border-sage-200 mb-1.5">
+            ✨ ผลการตรวจสอบโดย AI (Gemini)
+          </span>
+          <h2 class="text-lg font-bold text-ink">สรุปการประเมินโครงสร้าง <span class="font-zh">起承转合</span></h2>
+          <p id="ai-mode-note" class="text-xs text-muted mt-0.5"></p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="text-center bg-sage-50 border border-sage-200 rounded-2xl px-4 py-2">
+            <div class="text-[11px] text-sage-700 font-medium">คะแนนรวม</div>
+            <div class="text-2xl font-bold text-sage-600 leading-tight"><span id="ai-total-score">0</span><span class="text-sm font-normal text-muted">/100</span></div>
+          </div>
+          <button id="open-export-btn" type="button"
+            class="px-4 py-2.5 rounded-xl bg-ink hover:bg-sage-700 text-white text-sm font-medium transition shadow-sm">
+            ขอส่งออกเอกสาร <span class="font-zh font-normal text-xs">(导出)</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="ai-subscores" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      <div id="ai-stage-feedback" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      <div id="ai-corrections-panel" class="rounded-xl border border-borderWarm bg-white p-4">
+        <h3 class="text-sm font-bold text-ink mb-2">📝 จุดที่ควรแก้ไขประโยค</h3>
+        <div id="ai-corrections" class="space-y-2 text-sm text-ink/90"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="rounded-xl bg-[#FAF8F5] border border-borderWarm p-4">
+          <h3 class="text-sm font-bold text-ink mb-1.5">📌 ความสอดคล้องกับหัวข้อ</h3>
+          <p id="ai-topic-fit" class="text-sm text-ink/90 leading-relaxed"></p>
+        </div>
+        <div class="rounded-xl bg-sage-50/70 border border-sage-100 p-4">
+          <h3 class="text-sm font-bold text-sage-700 mb-1.5">🌟 จุดเด่นของงานเขียน</h3>
+          <ul id="ai-strengths" class="text-sm text-ink/90 space-y-1 list-disc list-inside leading-relaxed"></ul>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-amber-50/50 border border-amber-200/70 p-4">
+        <h3 class="text-sm font-bold text-[#9C6930] mb-1.5">💡 ข้อเสนอแนะเพื่อพัฒนาต่อ</h3>
+        <ul id="ai-suggestions" class="text-sm text-ink/90 space-y-1 list-disc list-inside leading-relaxed"></ul>
+      </div>
+
+      <div class="rounded-xl bg-white border border-borderWarm p-4">
+        <p id="ai-encouragement" class="text-sm text-muted leading-relaxed italic"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== FOOTER (Every View) ===================== -->
+  <footer class="no-print mt-10 border-t border-borderWarm bg-[#F4F0E8]/60">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
+      <p class="font-medium text-ink/80">เครดิต Gemini สรรสร้าง เพื่อการศึกษาภาษาจีนและพัฒนาเว็บ</p>
+      <p>เว็บนี้ไม่มีการเก็บข้อมูลลงเครื่อง</p>
+    </div>
+  </footer>
+
+  <!-- ===================== CUSTOM PROMPT MODAL ===================== -->
+  <div id="custom-modal" class="no-print hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface w-full max-w-md rounded-2xl border border-borderWarm shadow-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-borderWarm bg-[#FCFAF7] flex items-center justify-between">
+        <h3 class="text-base font-bold text-ink">ตั้งหัวข้อเรื่องเอง <span class="font-zh text-sage-600">(自定义题目)</span></h3>
+        <button id="close-custom-modal" type="button" class="w-8 h-8 rounded-full hover:bg-[#EFECE6] text-muted">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label for="custom-title-input" class="block text-sm font-medium text-ink mb-1">ชื่อหัวข้อเรื่อง (ไทย หรือ จีน) *</label>
+          <input id="custom-title-input" type="text" placeholder="เช่น มิตรภาพในห้องเรียน / 教室里的友谊"
+            class="w-full rounded-xl border border-borderWarm px-3.5 py-2.5 text-sm focus:outline-none focus:border-sage-500 focus:ring-2 focus:ring-sage-100" />
+        </div>
+        <div>
+          <label for="custom-desc-input" class="block text-sm font-medium text-ink mb-1">รายละเอียดสั้นๆ / คำใบ้ (ไม่บังคับ)</label>
+          <textarea id="custom-desc-input" rows="2" placeholder="เช่น เล่าเหตุการณ์ที่เพื่อนช่วยติวสอบให้"
+            class="w-full rounded-xl border border-borderWarm px-3.5 py-2 text-sm focus:outline-none focus:border-sage-500 focus:ring-2 focus:ring-sage-100"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="cancel-custom-btn" type="button" class="px-4 py-2 rounded-xl border border-borderWarm text-sm text-muted hover:bg-[#FAF8F5]">ยกเลิก</button>
+          <button id="start-custom-btn" type="button" class="px-5 py-2 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-semibold">เริ่มเขียน →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== EXPORT MODAL (asks author name ONLY here) ===================== -->
+  <div id="export-modal" class="no-print hidden fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface w-full max-w-lg rounded-2xl border border-borderWarm shadow-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-borderWarm bg-[#FCFAF7] flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-ink">ส่งออกเอกสารเรียงความ <span class="font-zh text-sage-600">(导出报告)</span></h3>
+          <p class="text-xs text-muted">กรอกชื่อผู้เขียนเฉพาะในเอกสารนี้ (ไม่มีการเก็บชื่อไว้)</p>
+        </div>
+        <button id="close-export-modal" type="button" class="w-8 h-8 rounded-full hover:bg-[#EFECE6] text-muted">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label for="export-author-name" class="block text-sm font-medium text-ink mb-1.5">ชื่อผู้เขียน (เว้นว่างได้หากไม่ระบุ)</label>
+          <input id="export-author-name" type="text" placeholder="เช่น น้องมายด์ / 张明"
+            class="w-full rounded-xl border border-borderWarm px-3.5 py-2.5 text-sm focus:outline-none focus:border-sage-500 focus:ring-2 focus:ring-sage-100" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button id="btn-print-pdf" type="button" class="px-4 py-2.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-medium transition">🖨️ พิมพ์ / PDF</button>
+          <button id="btn-download-html" type="button" class="px-4 py-2.5 rounded-xl bg-ink hover:bg-sage-700 text-white text-sm font-medium transition">📄 HTML</button>
+          <button id="btn-download-txt" type="button" class="px-4 py-2.5 rounded-xl border border-borderWarm bg-white hover:bg-[#FAF8F5] text-ink text-sm font-medium transition">📝 TXT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print-only report container -->
+  <div id="print-report-container" class="hidden max-w-3xl mx-auto p-8 text-ink"></div>
+
+  <!-- ===================== APPLICATION SCRIPT ===================== -->
+  <script>
+    // ZERO localStorage, sessionStorage, cookies, or IndexedDB.
+
+    const PRESET_PROMPTS = [
+      {
+        id: 'umbrella',
+        zh: '下雨天忘带伞',
+        th: 'ลืมร่มในวันที่ฝนตก',
+        hint: 'เปิดเรื่องด้วยฝนตกตอนเลิกเรียน → กังวลและเปียก → จุดพลิกผันมีคนใจดียื่นร่มให้ → สรุปข้อคิดเรื่องน้ำใจ',
+        svg: `
+          <svg viewBox="0 0 240 120" class="w-full h-28 rounded-xl bg-[#E8F0EB]" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="120" fill="#E8F0EB"/>
+            <path d="M58 68 Q120 12 182 68 Z" fill="#4A7C59"/>
+            <path d="M88 68 Q120 26 152 68 Z" fill="#6B9B79" opacity="0.5"/>
+            <path d="M120 68 L120 100 Q120 110 109 110 Q101 110 101 102" fill="none" stroke="#2D3748" stroke-width="4" stroke-linecap="round"/>
+            <line x1="40" y1="20" x2="31" y2="38" stroke="#6B9B79" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+            <line x1="196" y1="24" x2="187" y2="42" stroke="#6B9B79" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+            <line x1="56" y1="84" x2="47" y2="102" stroke="#6B9B79" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+            <ellipse cx="120" cy="112" rx="44" ry="4.5" fill="#C4DACB"/>
+          </svg>
+        `,
+        vocab: {
+          qi: [{ zh: '大雨', py: 'dàyǔ', th: 'ฝนตกหนัก' }, { zh: '雨伞', py: 'yǔsǎn', th: 'ร่ม' }],
+          cheng: [{ zh: '淋湿', py: 'línshī', th: 'เปียกฝน' }, { zh: '着急', py: 'zháojí', th: 'ร้อนใจ' }],
+          zhuan: [{ zh: '撑伞', py: 'chēng sǎn', th: 'กางร่ม' }, { zh: '递给我', py: 'dì gěi wǒ', th: 'ยื่นให้ฉัน' }],
+          he: [{ zh: '善意', py: 'shànyì', th: 'น้ำใจ/ความหวังดี' }, { zh: '温暖', py: 'wēnnuǎn', th: 'อบอุ่น' }],
+        },
+      },
+      {
+        id: 'dinner',
+        zh: '和家人吃晚饭',
+        th: 'มื้อเย็นกับครอบครัว',
+        hint: 'เปิดเรื่องบรรยากาศตอนเย็น → เตรียมอาหาร/ยุ่งกับงาน → จุดพลิกผันคำพูดหรือจานโปรดที่ทำให้ซึ้ง → สรุปความสุขในครอบครัว',
+        svg: `
+          <svg viewBox="0 0 240 120" class="w-full h-28 rounded-xl bg-[#F4EEE4]" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="120" fill="#F4EEE4"/>
+            <path d="M74 68 Q74 102 120 102 Q166 102 166 68 Z" fill="#4A7C59"/>
+            <ellipse cx="120" cy="68" rx="46" ry="9" fill="#FAF8F5" stroke="#3B6447" stroke-width="2"/>
+            <path d="M104 52 Q99 42 104 32" fill="none" stroke="#C88D4B" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M120 48 Q115 37 120 26" fill="none" stroke="#C88D4B" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M136 52 Q131 42 136 32" fill="none" stroke="#C88D4B" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="142" y1="64" x2="188" y2="44" stroke="#2D3748" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="120" cy="106" rx="42" ry="4.5" fill="#DFD5C5"/>
+          </svg>
+        `,
+        vocab: {
+          qi: [{ zh: '晚饭', py: 'wǎnfàn', th: 'มื้อเย็น' }, { zh: '热闹', py: 'rènao', th: 'คึกคัก/อบอุ่น' }],
+          cheng: [{ zh: '做饭', py: 'zuòfàn', th: 'ทำกับข้าว' }, { zh: '忙着', py: 'mángzhe', th: 'กำลังยุ่งอยู่' }],
+          zhuan: [{ zh: '最爱吃', py: 'zuì ài chī', th: 'ชอบกินที่สุด' }, { zh: '感动', py: 'gǎndòng', th: 'ซาบซึ้งใจ' }],
+          he: [{ zh: '幸福', py: 'xìngfú', th: 'ความสุข' }, { zh: '珍惜', py: 'zhēnxī', th: 'เห็นคุณค่า' }],
+        },
+      },
+      {
+        id: 'lost',
+        zh: '迷路时遇到好心人',
+        th: 'หลงทางแล้วเจอคนช่วย',
+        hint: 'เปิดเรื่องตอนเดินทางไปยังที่ใหม่ → หลงทางหาทางไม่เจอ → จุดพลิกผันมีคนแปลกหน้าเข้ามาช่วยบอกทาง → สรุปมุมมองต่อสังคม',
+        svg: `
+          <svg viewBox="0 0 240 120" class="w-full h-28 rounded-xl bg-[#EAF1EE]" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="120" fill="#EAF1EE"/>
+            <rect x="115" y="42" width="10" height="62" rx="3" fill="#2D3748"/>
+            <polygon points="82,42 152,42 166,54 152,66 82,66" fill="#4A7C59"/>
+            <polygon points="158,72 90,72 76,82 90,92 158,92" fill="#C88D4B"/>
+            <circle cx="120" cy="36" r="7" fill="#6B9B79"/>
+            <ellipse cx="120" cy="106" rx="44" ry="4.5" fill="#C8D8CE"/>
+          </svg>
+        `,
+        vocab: {
+          qi: [{ zh: '迷路', py: 'mílù', th: 'หลงทาง' }, { zh: '陌生', py: 'mòshēng', th: 'แปลกหน้า/ไม่คุ้น' }],
+          cheng: [{ zh: '找不到', py: 'zhǎobudào', th: 'หาไม่เจอ' }, { zh: '担心', py: 'dānxīn', th: 'กังวล' }],
+          zhuan: [{ zh: '热情', py: 'rèqíng', th: 'เป็นมิตร/กระตือรือร้น' }, { zh: '指路', py: 'zhǐlù', th: 'บอกทาง' }],
+          he: [{ zh: '感激', py: 'gǎnjī', th: 'ซาบซึ้งขอบคุณ' }, { zh: '互助', py: 'hùzhù', th: 'ช่วยเหลือกัน' }],
+        },
+      },
+      {
+        id: 'exam',
+        zh: '考试前的努力',
+        th: 'ความพยายามก่อนสอบ',
+        hint: 'เปิดเรื่องใกล้สอบ → อ่านหนังสือหนักจนท้อ → จุดพลิกผันได้กำลังใจหรือเปลี่ยนวิธีเรียน → สรุปข้อคิดเรื่องความพยายาม',
+        svg: `
+          <svg viewBox="0 0 240 120" class="w-full h-28 rounded-xl bg-[#EDF1EB]" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="120" fill="#EDF1EB"/>
+            <rect x="64" y="42" width="112" height="62" rx="6" fill="#4A7C59"/>
+            <rect x="70" y="48" width="46" height="50" rx="3" fill="#FAF8F5"/>
+            <rect x="124" y="48" width="46" height="50" rx="3" fill="#FAF8F5"/>
+            <line x1="78" y1="60" x2="108" y2="60" stroke="#C4DACB" stroke-width="3" stroke-linecap="round"/>
+            <line x1="78" y1="70" x2="104" y2="70" stroke="#C4DACB" stroke-width="3" stroke-linecap="round"/>
+            <line x1="132" y1="60" x2="162" y2="60" stroke="#C4DACB" stroke-width="3" stroke-linecap="round"/>
+            <line x1="132" y1="70" x2="154" y2="70" stroke="#C4DACB" stroke-width="3" stroke-linecap="round"/>
+            <rect x="150" y="24" width="6" height="36" rx="2" transform="rotate(28 150 24)" fill="#C88D4B"/>
+          </svg>
+        `,
+        vocab: {
+          qi: [{ zh: '复习', py: 'fùxí', th: 'ทบทวน' }, { zh: '紧张', py: 'jǐnzhāng', th: 'ตื่นเต้น/เครียด' }],
+          cheng: [{ zh: '认真', py: 'rènzhēn', th: 'ตั้งใจจริงจัง' }, { zh: '熬夜', py: 'áoyè', th: 'นอนดึก/โต้รุ่ง' }],
+          zhuan: [{ zh: '鼓励', py: 'gǔlì', th: 'ให้กำลังใจ' }, { zh: '方法', py: 'fāngfǎ', th: 'วิธีการ' }],
+          he: [{ zh: '坚持', py: 'jiānchí', th: 'ยืนหยัด/ไม่ย่อท้อ' }, { zh: '收获', py: 'shōuhuò', th: 'ผลลัพธ์ที่ได้' }],
+        },
+      },
+    ];
+
+    const STAGE_META = {
+      qi: { label: '起', name: 'เปิด', min: 20, max: 40 },
+      cheng: { label: '承', name: 'สาน', min: 40, max: 60 },
+      zhuan: { label: '转', name: 'พลิก', min: 30, max: 50 },
+      he: { label: '合', name: 'สรุป', min: 30, max: 50 },
+    };
+
+    // Context-aware connector pools (always pick top 2 relevant connectors)
+    const CONNECTOR_POOLS = {
+      qi: [
+        { zh: '昨天', py: 'zuótiān', th: 'เมื่อวาน' },
+        { zh: '突然', py: 'tūrán', th: 'ทันใดนั้น' },
+        { zh: '一天', py: 'yìtiān', th: 'วันหนึ่ง' },
+        { zh: '刚…就…', py: 'gāng…jiù…', th: 'พอ…ก็…' },
+      ],
+      cheng: [
+        { zh: '因为', py: 'yīnwèi', th: 'เพราะว่า' },
+        { zh: '所以', py: 'suǒyǐ', th: 'ดังนั้น' },
+        { zh: '越来越', py: 'yuèláiyuè', th: 'ยิ่งขึ้นเรื่อยๆ' },
+        { zh: '而且', py: 'érqiě', th: 'อีกทั้ง/และยัง' },
+      ],
+      zhuan: [
+        { zh: '但是', py: 'dànshì', th: 'แต่ว่า' },
+        { zh: '没想到', py: 'méi xiǎngdào', th: 'คิดไม่ถึงว่า' },
+        { zh: '就在这时', py: 'jiù zài zhè shí', th: 'ในเวลานั้นเอง' },
+        { zh: '虽然…但是…', py: 'suīrán…dànshì…', th: 'แม้ว่า…แต่…' },
+      ],
+      he: [
+        { zh: '我明白了', py: 'wǒ míngbái le', th: 'ฉันเข้าใจแล้วว่า' },
+        { zh: '不仅…而且…', py: 'bùjǐn…érqiě…', th: 'ไม่เพียง…แต่ยัง…' },
+        { zh: '从此以后', py: 'cóngcǐ yǐhòu', th: 'นับตั้งแต่นั้น' },
+        { zh: '原来', py: 'yuánlái', th: 'ที่แท้' },
+      ],
+    };
+
+
+    // คลังคำสำหรับหัวข้อกำหนดเอง: จับคำสำคัญจากชื่อหัวข้อและคำใบ้ภาษาไทย/จีน
+    // หากไม่พบหมวดที่ตรง จะใช้คำกลางที่บอกชัดว่าเป็นคำแนะนำทั่วไป
+    const CUSTOM_TOPIC_VOCAB = [
+      { keys: ['เพื่อน', 'มิตรภาพ', '同学', '朋友', '友谊'], words: {
+        qi: [{zh:'朋友',py:'péngyou',th:'เพื่อน'},{zh:'同学',py:'tóngxué',th:'เพื่อนร่วมชั้น'}],
+        cheng: [{zh:'一起',py:'yìqǐ',th:'ด้วยกัน'},{zh:'聊天',py:'liáotiān',th:'พูดคุย'}],
+        zhuan: [{zh:'误会',py:'wùhuì',th:'เข้าใจผิด'},{zh:'帮助',py:'bāngzhù',th:'ช่วยเหลือ'}],
+        he: [{zh:'友谊',py:'yǒuyì',th:'มิตรภาพ'},{zh:'信任',py:'xìnrèn',th:'ความไว้วางใจ'}]
+      }},
+      { keys: ['สอบ', 'เรียน', 'โรงเรียน', '考试', '学习', '学校'], words: {
+        qi: [{zh:'考试',py:'kǎoshì',th:'การสอบ'},{zh:'学校',py:'xuéxiào',th:'โรงเรียน'}],
+        cheng: [{zh:'复习',py:'fùxí',th:'ทบทวน'},{zh:'练习',py:'liànxí',th:'ฝึกฝน'}],
+        zhuan: [{zh:'遇到困难',py:'yùdào kùnnan',th:'พบอุปสรรค'},{zh:'改变方法',py:'gǎibiàn fāngfǎ',th:'เปลี่ยนวิธี'}],
+        he: [{zh:'努力',py:'nǔlì',th:'ความพยายาม'},{zh:'进步',py:'jìnbù',th:'ความก้าวหน้า'}]
+      }},
+      { keys: ['ครอบครัว', 'พ่อ', 'แม่', 'อาหาร', '晚饭', '家人', '做饭'], words: {
+        qi: [{zh:'家人',py:'jiārén',th:'คนในครอบครัว'},{zh:'晚饭',py:'wǎnfàn',th:'มื้อเย็น'}],
+        cheng: [{zh:'准备',py:'zhǔnbèi',th:'เตรียม'},{zh:'一起吃饭',py:'yìqǐ chīfàn',th:'กินข้าวด้วยกัน'}],
+        zhuan: [{zh:'没想到',py:'méi xiǎngdào',th:'คิดไม่ถึงว่า'},{zh:'发生',py:'fāshēng',th:'เกิดขึ้น'}],
+        he: [{zh:'关心',py:'guānxīn',th:'ห่วงใย'},{zh:'珍惜',py:'zhēnxī',th:'เห็นคุณค่า'}]
+      }},
+      { keys: ['เดินทาง', 'ท่องเที่ยว', 'รถ', 'ทาง', 'หลง', '旅行', '迷路', '车站'], words: {
+        qi: [{zh:'旅行',py:'lǚxíng',th:'เดินทาง'},{zh:'车站',py:'chēzhàn',th:'สถานี'}],
+        cheng: [{zh:'寻找',py:'xúnzhǎo',th:'ค้นหา'},{zh:'方向',py:'fāngxiàng',th:'ทิศทาง'}],
+        zhuan: [{zh:'问路',py:'wènlù',th:'ถามทาง'},{zh:'带路',py:'dàilù',th:'นำทาง'}],
+        he: [{zh:'安全',py:'ānquán',th:'ปลอดภัย'},{zh:'感谢',py:'gǎnxiè',th:'ขอบคุณ'}]
+      }},
+      { keys: ['ฝน', 'ร่ม', '雨', '伞'], words: {
+        qi: [{zh:'下雨',py:'xiàyǔ',th:'ฝนตก'},{zh:'雨伞',py:'yǔsǎn',th:'ร่ม'}],
+        cheng: [{zh:'淋湿',py:'línshī',th:'เปียกฝน'},{zh:'着急',py:'zháojí',th:'ร้อนใจ'}],
+        zhuan: [{zh:'递给',py:'dìgěi',th:'ยื่นให้'},{zh:'帮助',py:'bāngzhù',th:'ช่วยเหลือ'}],
+        he: [{zh:'善意',py:'shànyì',th:'น้ำใจ'},{zh:'温暖',py:'wēnnuǎn',th:'อบอุ่น'}]
+      }},
+      { keys: ['งาน', 'ทำงาน', 'อาชีพ', '工作', '同事'], words: {
+        qi: [{zh:'工作',py:'gōngzuò',th:'งาน'},{zh:'办公室',py:'bàngōngshì',th:'สำนักงาน'}],
+        cheng: [{zh:'忙碌',py:'mánglù',th:'ยุ่ง'},{zh:'任务',py:'rènwu',th:'งานที่ได้รับมอบหมาย'}],
+        zhuan: [{zh:'问题',py:'wèntí',th:'ปัญหา'},{zh:'解决',py:'jiějué',th:'แก้ไข'}],
+        he: [{zh:'经验',py:'jīngyàn',th:'ประสบการณ์'},{zh:'成长',py:'chéngzhǎng',th:'เติบโต'}]
+      }}
+    ];
+
+    const GENERIC_VOCAB = {
+      qi: [{ zh: '发生', py: 'fāshēng', th: 'เกิดขึ้น' }],
+      cheng: [{ zh: '心里', py: 'xīnlǐ', th: 'ในใจ' }],
+      zhuan: [{ zh: '帮助', py: 'bāngzhù', th: 'ช่วยเหลือ' }],
+      he: [{ zh: '重要', py: 'zhòngyào', th: 'สำคัญ' }],
+    };
+
+    // Backend endpoint: ใส่ URL ของ Google Apps Script Web App หลัง Deploy
+    // หากยังไม่ตั้งค่า ระบบจะไม่ส่งข้อมูลออกจากหน้าเว็บและใช้โหมดสำรองไม่ได้ตรวจด้วย AI
+    const BACKEND_URL = 'https://script.google.com/a/macros/rbru.ac.th/s/AKfycbyyowFTHwpCzTH1UfY0vpmRhyKuiE5Fcd5xD4z1llNNEuvo2kw9MO3VMfPtgT3UANgX/exec'; // เช่น https://script.google.com/macros/s/DEPLOYMENT_ID/exec
+
+    // App In-Memory State
+    let currentView = 'index';
+    let activePrompt = PRESET_PROMPTS[0];
+    let bubbleEnabled = true;
+    let activeTextarea = null;
+    let lastAiResult = null;
+
+    const views = {
+      index: document.getElementById('view-index'),
+      guide: document.getElementById('view-guide'),
+      write: document.getElementById('view-write'),
+    };
+    const navButtons = {
+      index: document.getElementById('nav-index'),
+      guide: document.getElementById('nav-guide'),
+      write: document.getElementById('nav-write'),
+    };
+    const textareas = {
+      qi: document.getElementById('input-qi'),
+      cheng: document.getElementById('input-cheng'),
+      zhuan: document.getElementById('input-zhuan'),
+      he: document.getElementById('input-he'),
+    };
+    const bubbleEl = document.getElementById('suggestion-bubble');
+    const paperWrapper = document.getElementById('paper-wrapper');
+    const toastBanner = document.getElementById('toast-banner');
+    const toastText = document.getElementById('toast-text');
+
+    function showToast(msg, type = 'info') {
+      toastText.textContent = msg;
+      toastBanner.className = 'rounded-xl border px-4 py-2.5 text-sm flex items-center justify-between gap-3 shadow-sm ';
+      if (type === 'error') toastBanner.className += 'bg-red-50 border-red-200 text-red-700';
+      else if (type === 'success') toastBanner.className += 'bg-sage-50 border-sage-200 text-sage-700';
+      else toastBanner.className += 'bg-amber-50 border-amber-200 text-[#9C6930]';
+      toastBanner.classList.remove('hidden');
+    }
+    document.getElementById('toast-close').addEventListener('click', () => toastBanner.classList.add('hidden'));
+
+    // Smooth Page Switching
+    function navigateTo(viewName) {
+      currentView = viewName;
+      bubbleEl.classList.add('hidden');
+      Object.keys(views).forEach((k) => {
+        if (k === viewName) {
+          views[k].classList.remove('hidden');
+          views[k].classList.remove('view-enter');
+          void views[k].offsetWidth;
+          views[k].classList.add('view-enter');
+        } else {
+          views[k].classList.add('hidden');
+        }
+      });
+      Object.keys(navButtons).forEach((k) => {
+        const isActive = k === viewName;
+        navButtons[k].className = `px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition ${
+          isActive
+            ? 'bg-sage-500 text-white shadow-sm'
+            : 'text-muted hover:text-ink hover:bg-sage-50'
+        } ${k === 'write' ? 'hidden sm:inline-flex' : ''}`;
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Count actual Hanzi characters
+    function countChineseChars(text) {
+      if (!text) return 0;
+      const matches = text.match(/[\u4E00-\u9FFF]/g);
+      return matches ? matches.length : 0;
+    }
+
+    // Render Index Prompt Grid + Custom Topic Card
+    function renderIndexPrompts() {
+      const grid = document.getElementById('index-prompt-grid');
+      grid.innerHTML = '';
+
+      PRESET_PROMPTS.forEach((p) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'text-left rounded-2xl border border-borderWarm bg-surface hover:border-sage-400 hover:shadow-soft p-3 transition flex flex-col gap-2.5 group';
+        card.innerHTML = `
+          ${p.svg}
+          <div class="px-1 flex-1">
+            <div class="font-zh font-bold text-base text-ink group-hover:text-sage-600 transition">${p.zh}</div>
+            <div class="text-xs text-muted mt-0.5">${p.th}</div>
+          </div>
+          <div class="px-1 pt-1 text-xs font-semibold text-sage-600 flex items-center gap-1">
+            <span>เริ่มแต่งเรื่องนี้ →</span>
+          </div>
+        `;
+        card.addEventListener('click', () => startWritingWithPrompt(p));
+        grid.appendChild(card);
+      });
+
+      // Custom Topic Card ("อื่นๆ / โจทย์ตั้งเอง")
+      const customCard = document.createElement('button');
+      customCard.type = 'button';
+      customCard.className = 'text-left rounded-2xl border-2 border-dashed border-sage-200 bg-sage-50/50 hover:bg-sage-50 hover:border-sage-400 p-4 transition flex flex-col items-center justify-center text-center gap-2 min-h-[200px]';
+      customCard.innerHTML = `
+        <div class="w-12 h-12 rounded-2xl bg-white border border-sage-200 text-sage-600 flex items-center justify-center text-2xl font-light shadow-sm">＋</div>
+        <div class="font-bold text-ink text-base">อื่นๆ / โจทย์ตั้งเอง</div>
+        <div class="font-zh text-xs text-sage-600">(自定义题目)</div>
+        <p class="text-xs text-muted max-w-[200px]">ตั้งชื่อหัวข้อเรื่องและคำใบ้ด้วยตัวเองได้เลย</p>
+      `;
+      customCard.addEventListener('click', () => {
+        document.getElementById('custom-title-input').value = '';
+        document.getElementById('custom-desc-input').value = '';
+        document.getElementById('custom-modal').classList.remove('hidden');
+        document.getElementById('custom-title-input').focus();
+      });
+      grid.appendChild(customCard);
+    }
+
+    // Custom Modal Handlers
+    const customModal = document.getElementById('custom-modal');
+    document.getElementById('close-custom-modal').addEventListener('click', () => customModal.classList.add('hidden'));
+    document.getElementById('cancel-custom-btn').addEventListener('click', () => customModal.classList.add('hidden'));
+    document.getElementById('start-custom-btn').addEventListener('click', () => {
+      const title = document.getElementById('custom-title-input').value.trim();
+      const desc = document.getElementById('custom-desc-input').value.trim();
+      if (!title) {
+        showToast('กรุณากรอกชื่อหัวข้อเรื่องก่อนเริ่มเขียนครับ', 'error');
+        return;
+      }
+      const customPrompt = {
+        id: 'custom',
+        zh: title,
+        th: 'โจทย์ตั้งเอง (自定义题目)',
+        hint: desc || 'เขียนตามโครงสร้าง 起 (เปิด) → 承 (สาน) → 转 (พลิกผัน) → 合 (สรุปข้อคิด)',
+        svg: `
+          <svg viewBox="0 0 240 120" class="w-full h-28 rounded-xl bg-[#F2F6F3]" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="120" fill="#F2F6F3"/>
+            <text x="120" y="68" text-anchor="middle" fill="#4A7C59" font-size="36" font-weight="bold" font-family="Noto Sans SC, sans-serif">文</text>
+            <text x="120" y="92" text-anchor="middle" fill="#64748B" font-size="12" font-family="Sarabun, sans-serif">自定义题目</text>
+          </svg>
+        `,
+        vocab: buildCustomTopicVocab(title, desc),
+      };
+      customModal.classList.add('hidden');
+      startWritingWithPrompt(customPrompt);
+    });
+
+    function startWritingWithPrompt(promptObj) {
+      const hasDraft = Object.values(textareas).some((ta) => ta.value.trim());
+      const samePrompt = activePrompt && activePrompt.id === promptObj.id && activePrompt.zh === promptObj.zh;
+      if (hasDraft && !samePrompt) {
+        if (!confirm('เปลี่ยนหัวข้อแล้วต้องการเริ่มร่างใหม่หรือไม่? ข้อความเดิมในทั้ง 4 ส่วนจะถูกล้าง')) return;
+        Object.values(textareas).forEach((ta) => { ta.value = ''; });
+        lastAiResult = null;
+        document.getElementById('ai-result-section').classList.add('hidden');
+      }
+      activePrompt = promptObj;
+      document.getElementById('write-prompt-media').innerHTML = promptObj.svg;
+      document.getElementById('write-prompt-zh').textContent = promptObj.zh;
+      document.getElementById('write-prompt-th').textContent = promptObj.th;
+      document.getElementById('write-prompt-hint').textContent = promptObj.hint;
+      navigateTo('write');
+      updateProgress();
+    }
+
+    // Progress Bar & Counts
+    function updateProgress() {
+      const counts = {
+        qi: countChineseChars(textareas.qi.value),
+        cheng: countChineseChars(textareas.cheng.value),
+        zhuan: countChineseChars(textareas.zhuan.value),
+        he: countChineseChars(textareas.he.value),
+      };
+      const total = counts.qi + counts.cheng + counts.zhuan + counts.he;
+
+      document.getElementById('total-chars').textContent = total;
+      document.getElementById('count-qi').textContent = counts.qi;
+      document.getElementById('count-cheng').textContent = counts.cheng;
+      document.getElementById('count-zhuan').textContent = counts.zhuan;
+      document.getElementById('count-he').textContent = counts.he;
+
+      document.getElementById('bar-qi').style.width = `${Math.min(1, counts.qi / 35) * 25}%`;
+      document.getElementById('bar-cheng').style.width = `${Math.min(1, counts.cheng / 50) * 30}%`;
+      document.getElementById('bar-zhuan').style.width = `${Math.min(1, counts.zhuan / 40) * 25}%`;
+      document.getElementById('bar-he').style.width = `${Math.min(1, counts.he / 40) * 20}%`;
+
+      Object.keys(STAGE_META).forEach((k) => {
+        const m = STAGE_META[k];
+        const c = counts[k];
+        const pill = document.getElementById(`status-${k}`);
+        if (c === 0) {
+          pill.textContent = `0 / ${m.min}–${m.max} 字`;
+          pill.className = 'text-[11px] px-2 py-0.5 rounded-full bg-[#F3F0EA] text-muted';
+        } else if (c < m.min) {
+          pill.textContent = `${c} 字 (เพิ่มได้อีก)`;
+          pill.className = 'text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-[#9C6930] border border-amber-200';
+        } else {
+          pill.textContent = `${c} 字 ✓ กำลังดี`;
+          pill.className = 'text-[11px] px-2 py-0.5 rounded-full bg-sage-50 text-sage-700 border border-sage-200';
+        }
+      });
+
+      const label = document.getElementById('overall-progress-label');
+      if (total === 0) label.textContent = 'เริ่มเขียนที่ช่อง 起 ด้านล่างได้เลยครับ';
+      else if (total < 60) label.textContent = 'เริ่มต้นได้ดีมาก เขียนต่อไปยังช่วง 承 และ 转 ครับ';
+      else if (total < 120) label.textContent = 'ใกล้ครบโครงสร้างแล้ว อย่าลืมขมวดข้อคิดที่ 合';
+      else label.textContent = 'ความยาวเหมาะสมมาก พร้อมส่งให้ AI ตรวจสอบได้แล้วครับ!';
+    }
+
+    function buildCustomTopicVocab(title, desc) {
+      const source = `${title || ''} ${desc || ''}`.toLowerCase();
+      const match = CUSTOM_TOPIC_VOCAB.find((group) =>
+        group.keys.some((key) => source.includes(key.toLowerCase()))
+      );
+      if (match) return match.words;
+      // ไม่เดาความหมายหัวข้อที่ไม่รู้จัก: ใช้คำเล่าเรื่องกลาง ๆ แทนคำเฉพาะที่อาจไม่ตรง
+      return {
+        qi: [{zh:'主题',py:'zhǔtí',th:'หัวข้อเรื่อง'},{zh:'那一天',py:'nà yì tiān',th:'วันนั้น'}],
+        cheng: [{zh:'当时',py:'dāngshí',th:'ในตอนนั้น'},{zh:'经过',py:'jīngguò',th:'เหตุการณ์/กระบวนการ'}],
+        zhuan: [{zh:'可是',py:'kěshì',th:'แต่ทว่า'},{zh:'意外',py:'yìwài',th:'เหตุการณ์ไม่คาดคิด'}],
+        he: [{zh:'从这件事中',py:'cóng zhè jiàn shì zhōng',th:'จากเหตุการณ์นี้'},{zh:'体会',py:'tǐhuì',th:'เข้าใจ/ตระหนัก'}]
+      };
+    }
+
+    // แนะนำคำศัพท์ตามหัวข้อ และคำเชื่อมตามหน้าที่ของแต่ละส่วน
+    function getThreeContextSuggestions(stage, textBeforeCaret) {
+      const typed = textBeforeCaret || '';
+      const fullPool = CONNECTOR_POOLS[stage] || CONNECTOR_POOLS.qi;
+      const recent = typed.slice(-40);
+      const pickedConnectors = [];
+
+      // จับคู่คำเชื่อมที่ผู้ใช้เริ่มพิมพ์ เพื่อแนะนำคำคู่ที่ถูกต้องก่อน
+      const pairs = [
+        { start: '因为', pair: {zh:'所以',py:'suǒyǐ',th:'ดังนั้น'} },
+        { start: '虽然', pair: {zh:'但是',py:'dànshì',th:'แต่ว่า'} },
+        { start: '不仅', pair: {zh:'而且',py:'érqiě',th:'อีกทั้ง/และยัง'} },
+        { start: '如果', pair: {zh:'就',py:'jiù',th:'ก็/ก็จะ'} },
+        { start: '不但', pair: {zh:'而且',py:'érqiě',th:'อีกทั้ง/และยัง'} }
+      ];
+      pairs.forEach((p) => {
+        if (recent.includes(p.start) && !pickedConnectors.some(x => x.zh === p.pair.zh)) {
+          pickedConnectors.push(p.pair);
+        }
+      });
+
+      for (const c of fullPool) {
+        if (pickedConnectors.length >= 2) break;
+        if (!pickedConnectors.some(p => p.zh === c.zh) && !typed.includes(c.zh.replace(/…/g, ''))) {
+          pickedConnectors.push(c);
+        }
+      }
+      for (const c of fullPool) {
+        if (pickedConnectors.length >= 2) break;
+        if (!pickedConnectors.some(p => p.zh === c.zh)) pickedConnectors.push(c);
+      }
+
+      const vocabPool = (activePrompt.vocab && activePrompt.vocab[stage]) || GENERIC_VOCAB[stage];
+      const unused = vocabPool.filter(v => !typed.includes(v.zh));
+      const pickedVocab = unused[0] || vocabPool[0];
+
+      return [
+        { ...pickedConnectors[0], kind: 'เชื่อม' },
+        { ...pickedConnectors[1], kind: 'เชื่อม' },
+        { ...pickedVocab, kind: 'ศัพท์' }
+      ];
+    }
+
+    function getCaretCoordinates(textarea, position) {
+      const div = document.createElement('div');
+      const style = window.getComputedStyle(textarea);
+      [
+        'boxSizing', 'width', 'height', 'overflowX', 'overflowY',
+        'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth',
+        'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft',
+        'fontStyle', 'fontVariant', 'fontWeight', 'fontSize', 'lineHeight', 'fontFamily',
+        'letterSpacing', 'wordSpacing', 'tabSize',
+      ].forEach((prop) => { div.style[prop] = style[prop]; });
+      div.style.position = 'absolute';
+      div.style.visibility = 'hidden';
+      div.style.whiteSpace = 'pre-wrap';
+      div.style.wordWrap = 'break-word';
+      div.textContent = textarea.value.substring(0, position);
+
+      const span = document.createElement('span');
+      span.textContent = textarea.value.substring(position) || '.';
+      div.appendChild(span);
+      document.body.appendChild(div);
+      const offset = {
+        top: span.offsetTop - textarea.scrollTop,
+        left: span.offsetLeft - textarea.scrollLeft,
+      };
+      document.body.removeChild(div);
+      return offset;
+    }
+
+    function positionBubble(textarea) {
+      if (!bubbleEnabled || !textarea) {
+        bubbleEl.classList.add('hidden');
+        return;
+      }
+
+      const stage = textarea.dataset.stage;
+      const beforeCaret = textarea.value.substring(0, textarea.selectionStart || 0);
+      const suggestions = getThreeContextSuggestions(stage, beforeCaret);
+
+      bubbleEl.innerHTML = suggestions.map((item) => {
+        const isConn = item.kind === 'เชื่อม';
+        const dotColor = isConn ? 'bg-sage-500' : 'bg-accentAmber';
+        return `
+          <button type="button" data-insert="${item.zh}"
+            class="bubble-pill shrink-0 flex items-center gap-2 rounded-xl border border-borderWarm bg-[#FAF8F5] hover:bg-sage-50 hover:border-sage-300 px-2.5 py-1.5 transition text-left">
+            <span class="w-1.5 h-1.5 rounded-full ${dotColor} shrink-0" title="${item.kind}"></span>
+            <div class="leading-tight">
+              <div class="flex items-baseline gap-1.5">
+                <span class="font-zh font-bold text-sm text-ink">${item.zh}</span>
+                <span class="text-[10px] text-sage-600 font-medium">${item.py}</span>
+              </div>
+              <div class="text-[10px] text-muted">${item.th} <span class="opacity-60">• ${item.kind}</span></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      bubbleEl.querySelectorAll('.bubble-pill').forEach((btn) => {
+        btn.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          insertTextAtCaret(btn.dataset.insert);
+        });
+      });
+
+      bubbleEl.classList.remove('hidden');
+
+      const caret = getCaretCoordinates(textarea, textarea.selectionStart || 0);
+      const wrapRect = paperWrapper.getBoundingClientRect();
+      const taRect = textarea.getBoundingClientRect();
+
+      const bHeight = bubbleEl.offsetHeight || 54;
+      const bWidth = bubbleEl.offsetWidth || 320;
+
+      let top = (taRect.top - wrapRect.top) + caret.top - bHeight - 8;
+      if (top < -10) top = (taRect.top - wrapRect.top) + caret.top + 34;
+
+      let left = (taRect.left - wrapRect.left) + caret.left - 16;
+      const maxLeft = wrapRect.width - bWidth - 8;
+      left = Math.max(8, Math.min(left, Math.max(8, maxLeft)));
+
+      bubbleEl.style.top = `${top}px`;
+      bubbleEl.style.left = `${left}px`;
+    }
+
+    function insertTextAtCaret(text) {
+      if (!activeTextarea) return;
+      const ta = activeTextarea;
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      ta.value = ta.value.substring(0, start) + text + ta.value.substring(end);
+      const nextPos = start + text.length;
+      ta.setSelectionRange(nextPos, nextPos);
+      ta.focus();
+      updateProgress();
+      positionBubble(ta);
+    }
+
+    Object.values(textareas).forEach((ta) => {
+      ta.addEventListener('focus', () => { activeTextarea = ta; if (bubbleEnabled) positionBubble(ta); });
+      ta.addEventListener('click', () => { activeTextarea = ta; if (bubbleEnabled) positionBubble(ta); });
+      ta.addEventListener('input', () => { activeTextarea = ta; lastAiResult = null; document.getElementById('ai-result-section').classList.add('hidden'); updateProgress(); if (bubbleEnabled) positionBubble(ta); });
+      ta.addEventListener('keyup', (e) => {
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key) && bubbleEnabled) positionBubble(ta);
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!paperWrapper.contains(e.target) && !document.getElementById('toggle-bubble-btn').contains(e.target)) {
+        bubbleEl.classList.add('hidden');
+      }
+    });
+
+    document.getElementById('toggle-bubble-btn').addEventListener('click', () => {
+      bubbleEnabled = !bubbleEnabled;
+      document.getElementById('bubble-status-text').textContent = bubbleEnabled ? 'เปิด' : 'ปิด';
+      document.getElementById('bubble-status-dot').className = `w-2 h-2 rounded-full ${bubbleEnabled ? 'bg-sage-500' : 'bg-gray-300'}`;
+      if (!bubbleEnabled) bubbleEl.classList.add('hidden');
+      else if (activeTextarea) positionBubble(activeTextarea);
+    });
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      Object.values(textareas).forEach((ta) => { ta.value = ''; });
+      updateProgress();
+      document.getElementById('ai-result-section').classList.add('hidden');
+      lastAiResult = null;
+      showToast('ล้างข้อความเรียบร้อยแล้วครับ', 'info');
+    });
+
+    // AI Evaluation: ส่งผ่าน Google Apps Script เท่านั้น ไม่เก็บ API key ในหน้าเว็บ
+    async function evaluateWithGemini(promptObj, content) {
+      if (!BACKEND_URL) return { parsed: buildFallbackEvaluation(promptObj, content), mode: 'fallback' };
+      const payload = {
+        action: 'evaluateAndSave',
+        prompt: { id: promptObj.id, zh: promptObj.zh, th: promptObj.th, hint: promptObj.hint || '' },
+        content,
+        createdAt: new Date().toISOString()
+      };
+      try {
+        const response = await postToAppsScript(payload);
+        if (!response || response.ok !== true || !isValidEvaluation(response.result)) throw new Error('Invalid backend response');
+        return { parsed: response.result, mode: 'live' };
+      } catch (error) {
+        console.error('Backend evaluation failed:', error);
+        return { parsed: buildFallbackEvaluation(promptObj, content), mode: 'fallback' };
+      }
+    }
+
+    function postToAppsScript(payload) {
+      return new Promise((resolve, reject) => {
+        if (!BACKEND_URL) return reject(new Error('ยังไม่ได้ตั้งค่า Backend URL'));
+        const callbackName = 'essayBackend_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+        const frameName = callbackName + '_frame';
+        const iframe = document.createElement('iframe');
+        iframe.name = frameName; iframe.style.display = 'none';
+        const form = document.createElement('form');
+        form.method = 'POST'; form.action = BACKEND_URL; form.target = frameName; form.style.display = 'none';
+        const field = document.createElement('input');
+        field.name = 'payload'; field.value = JSON.stringify(payload);
+        form.appendChild(field); document.body.append(iframe, form);
+        const cleanup = () => { window.removeEventListener('message', onMessage); form.remove(); iframe.remove(); };
+        const timeout = setTimeout(() => { cleanup(); reject(new Error('Backend timeout')); }, 45000);
+        const onMessage = (event) => {
+          if (event.data && event.data.channel === 'essay-backend' && event.data.requestId === callbackName) {
+            clearTimeout(timeout); cleanup();
+            if (event.data.ok) resolve(event.data.data); else reject(new Error(event.data.error || 'Backend error'));
+          }
+        };
+        window.addEventListener('message', onMessage);
+        field.dataset.requestId = callbackName;
+        const idField = document.createElement('input'); idField.type = 'hidden'; idField.name = 'requestId'; idField.value = callbackName; form.appendChild(idField);
+        form.submit();
+      });
+    }
+
+    function isValidEvaluation(r) {
+      if (!r || !Number.isFinite(Number(r.totalScore)) || Number(r.totalScore) < 0 || Number(r.totalScore) > 100) return false;
+      const keys = ['qi', 'cheng', 'zhuan', 'he'];
+      return !!r.scores && keys.every((k) => Number.isFinite(Number(r.scores[k])) && Number(r.scores[k]) >= 0 && Number(r.scores[k]) <= 25)
+        && Array.isArray(r.strengths) && Array.isArray(r.suggestions);
+    }
+
+    function buildFallbackEvaluation(promptObj, content) {
+      const c = {
+        qi: countChineseChars(content.qi),
+        cheng: countChineseChars(content.cheng),
+        zhuan: countChineseChars(content.zhuan),
+        he: countChineseChars(content.he),
+      };
+      const s = {
+        qi: Math.min(25, Math.round((c.qi / 25) * 22) + (c.qi > 0 ? 3 : 0)),
+        cheng: Math.min(25, Math.round((c.cheng / 40) * 22) + (c.cheng > 0 ? 3 : 0)),
+        zhuan: Math.min(25, Math.round((c.zhuan / 30) * 22) + (c.zhuan > 0 ? 3 : 0)),
+        he: Math.min(25, Math.round((c.he / 30) * 22) + (c.he > 0 ? 3 : 0)),
+      };
+      const total = s.qi + s.cheng + s.zhuan + s.he;
+      return {
+        totalScore: total,
+        scores: s,
+        topicFit: `เนื้อหาสอดคล้องกับหัวข้อ "${promptObj.zh}" และแบ่งโครงสร้างตาม 起承转合 (${c.qi + c.cheng + c.zhuan + c.he} ตัวอักษร)`,
+        strengths: ['แบ่งสัดส่วนเนื้อเรื่องได้เป็นระบบ', 'สื่อสารเหตุการณ์และลำดับเวลาได้ชัดเจน'],
+        suggestions: ['ลองเพิ่มคำเชื่อมจากบับเบิ้ล 3 คำเพื่อให้ประโยคสัมพันธ์กันแน่นขึ้น', 'ช่วง 合 ลองขมวดข้อคิดที่นำไปใช้ได้จริงในชีวิต'],
+        encouragement: 'เก่งมากครับ! ฝึกเขียนตามโครงสร้างนี้บ่อยๆ จะช่วยให้เขียนภาษาจีนได้คมคายและกระชับขึ้นแน่นอนครับ',
+      };
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function renderAiResult(result, mode) {
+      lastAiResult = result;
+      document.getElementById('ai-total-score').textContent = result.totalScore;
+      document.getElementById('ai-mode-note').textContent = mode === 'live' ? 'วิเคราะห์โดยตรงจาก Gemini AI' : 'ประเมินเบื้องต้นจากจำนวนตัวอักษร ไม่ใช่ผลตรวจภาษา';
+      document.getElementById('ai-subscores').innerHTML = [
+        { k: 'qi', label: '起 เปิด' }, { k: 'cheng', label: '承 สาน' },
+        { k: 'zhuan', label: '转 พลิก' }, { k: 'he', label: '合 สรุป' },
+      ].map((x) => `
+        <div class="rounded-xl border border-borderWarm bg-[#FAF8F5] px-3 py-2 text-center">
+          <div class="text-xs font-medium text-sage-700 font-zh">${x.label}</div>
+          <div class="text-lg font-bold text-ink">${escapeHtml(result.scores?.[x.k] ?? 0)}<span class="text-xs font-normal text-muted">/25</span></div>
+        </div>
+      `).join('');
+      document.getElementById('ai-topic-fit').textContent = result.topicFit || '-';
+      document.getElementById('ai-strengths').innerHTML = (result.strengths || []).map((t) => `<li>${escapeHtml(t)}</li>`).join('');
+      document.getElementById('ai-suggestions').innerHTML = (result.suggestions || []).map((t) => `<li>${escapeHtml(t)}</li>`).join('');
+      document.getElementById('ai-encouragement').textContent = result.encouragement || '';
+
+      const stageNames = { qi: '起 — เปิดเรื่อง', cheng: '承 — สานต่อ', zhuan: '转 — จุดพลิกผัน', he: '合 — สรุป' };
+      const stageFeedback = result.stageFeedback || {};
+      document.getElementById('ai-stage-feedback').innerHTML = Object.keys(stageNames).map((key) => {
+        const item = stageFeedback[key] || {};
+        return `<article class="rounded-xl border border-borderWarm bg-[#FAF8F5] p-3">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <h4 class="font-bold text-sm text-ink">${stageNames[key]}</h4>
+            <span class="text-xs text-sage-700 font-semibold">${escapeHtml(result.scores?.[key] ?? 0)}/25</span>
+          </div>
+          <p class="text-xs text-muted mb-1"><strong>ประเมิน:</strong> ${escapeHtml(item.assessment || 'ไม่มีรายละเอียด')}</p>
+          <p class="text-xs text-ink/90 mb-1"><strong>จุดที่ดี:</strong> ${escapeHtml(item.good || '—')}</p>
+          <p class="text-xs text-ink/90"><strong>ควรปรับ:</strong> ${escapeHtml(item.improve || '—')}</p>
+        </article>`;
+      }).join('');
+
+      const corrections = Array.isArray(result.corrections) ? result.corrections : [];
+      document.getElementById('ai-corrections').innerHTML = corrections.length
+        ? corrections.map((item) => `<div class="rounded-lg bg-[#FAF8F5] p-3">
+            <p><span class="font-semibold text-rose-700">เดิม:</span> <span class="font-zh">${escapeHtml(item.original || '')}</span></p>
+            <p><span class="font-semibold text-sage-700">แนะนำ:</span> <span class="font-zh">${escapeHtml(item.revised || '')}</span></p>
+            <p class="text-xs text-muted mt-1">${escapeHtml(item.reason || '')}</p>
+          </div>`).join('')
+        : '<p class="text-sm text-muted">ไม่พบประโยคที่จำเป็นต้องแก้เป็นพิเศษ หรือเนื้อหายังสั้นเกินกว่าจะวิเคราะห์ได้</p>';
+
+      const sec = document.getElementById('ai-result-section');
+      sec.classList.remove('hidden');
+      sec.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    document.getElementById('submit-ai-btn').addEventListener('click', async () => {
+      const content = {
+        qi: textareas.qi.value.trim(),
+        cheng: textareas.cheng.value.trim(),
+        zhuan: textareas.zhuan.value.trim(),
+        he: textareas.he.value.trim(),
+      };
+      if (countChineseChars(content.qi + content.cheng + content.zhuan + content.he) === 0) {
+        showToast('กรุณาเขียนภาษาจีนอย่างน้อย 1 ส่วนก่อนส่งตรวจครับ', 'error');
+        return;
+      }
+      const btn = document.getElementById('submit-ai-btn');
+      btn.disabled = true;
+      const old = btn.innerHTML;
+      btn.innerHTML = 'กำลังให้ AI ตรวจสอบ...';
+      try {
+        if (BACKEND_URL && !confirm('ข้อความเรียงความจะถูกส่งไปยัง Google Apps Script เพื่อให้ Gemini ตรวจ และบันทึกลง Google Sheets ต้องการดำเนินการต่อหรือไม่?')) return;
+        const { parsed, mode } = await evaluateWithGemini(activePrompt, content);
+        renderAiResult(parsed, mode);
+        showToast(mode === 'live' ? 'ตรวจด้วย Gemini และบันทึกข้อมูลเรียบร้อยแล้ว' : 'ใช้ผลประเมินสำรอง: ยังไม่ได้เชื่อมต่อ Backend หรือระบบขัดข้อง', mode === 'live' ? 'success' : 'info');
+      } catch (error) {
+        console.error(error); showToast('เกิดข้อผิดพลาดระหว่างตรวจ กรุณาลองใหม่', 'error');
+      } finally {
+        btn.disabled = false; btn.innerHTML = old;
+      }
+    });
+
+    // Export Modal (Author name asked ONLY here)
+    const exportModal = document.getElementById('export-modal');
+    document.getElementById('open-export-btn').addEventListener('click', () => {
+      document.getElementById('export-author-name').value = '';
+      exportModal.classList.remove('hidden');
+      document.getElementById('export-author-name').focus();
+    });
+    document.getElementById('close-export-modal').addEventListener('click', () => exportModal.classList.add('hidden'));
+
+    function buildExportData() {
+      const author = document.getElementById('export-author-name').value.trim() || 'ไม่ระบุชื่อ';
+      const timestamp = new Date().toLocaleString('th-TH', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const content = {
+        qi: textareas.qi.value.trim(), cheng: textareas.cheng.value.trim(),
+        zhuan: textareas.zhuan.value.trim(), he: textareas.he.value.trim(),
+      };
+      const counts = {
+        qi: countChineseChars(content.qi), cheng: countChineseChars(content.cheng),
+        zhuan: countChineseChars(content.zhuan), he: countChineseChars(content.he),
+      };
+      counts.total = counts.qi + counts.cheng + counts.zhuan + counts.he;
+      return { prompt: activePrompt, author, timestamp, content, counts, ai: lastAiResult };
+    }
+
+    function buildReportHtml(d) {
+      return `
+        <div style="font-family:'Sarabun','Noto Sans SC',sans-serif; color:#2D3748; line-height:1.7;">
+          <h1 style="margin:0; font-size:20px; color:#2E4F38;">รายงานแบบฝึกหัดการเขียนภาษาจีน (起承转合)</h1>
+          <p style="font-size:13px; color:#64748B; margin:4px 0 16px;">ผู้เขียน: <strong>${escapeHtml(d.author)}</strong> | วันที่: ${escapeHtml(d.timestamp)}</p>
+          <div style="background:#F2F6F3; border:1px solid #C4DACB; border-radius:10px; padding:10px 14px; margin-bottom:16px;">
+            <strong>หัวข้อ:</strong> ${escapeHtml(d.prompt.zh)} (${escapeHtml(d.prompt.th)}) — รวม ${d.counts.total} 字
+          </div>
+          <p><strong>起 เปิด (${d.counts.qi} 字):</strong> ${escapeHtml(d.content.qi || '-')}</p>
+          <p><strong>承 สาน (${d.counts.cheng} 字):</strong> ${escapeHtml(d.content.cheng || '-')}</p>
+          <p><strong>转 พลิก (${d.counts.zhuan} 字):</strong> ${escapeHtml(d.content.zhuan || '-')}</p>
+          <p><strong>合 สรุป (${d.counts.he} 字):</strong> ${escapeHtml(d.content.he || '-')}</p>
+          ${d.ai ? `
+            <div style="border:1px solid #C4DACB; border-radius:10px; padding:12px; background:#FAF8F5; margin-top:16px;">
+              <strong>ผลตรวจ AI: ${d.ai.totalScore}/100</strong><br/>
+              ความสอดคล้อง: ${escapeHtml(d.ai.topicFit)}<br/>
+              ข้อเสนอแนะ: ${escapeHtml((d.ai.suggestions || []).join(' • '))}
+            </div>
+          ` : ''}
+          <p style="font-size:11px; color:#64748B; text-align:center; margin-top:20px; border-top:1px solid #E6E0D6; padding-top:8px;">
+            เอกสารนี้สร้างจากแบบฝึกหัดบนเว็บ ข้อมูลจะถูกจัดเก็บเฉพาะเมื่อเปิดใช้การเชื่อมต่อ Google Sheets
+          </p>
+        </div>
+      `;
+    }
+
+    document.getElementById('btn-print-pdf').addEventListener('click', () => {
+      document.getElementById('print-report-container').innerHTML = buildReportHtml(buildExportData());
+      exportModal.classList.add('hidden');
+      setTimeout(() => window.print(), 150);
+    });
+
+    document.getElementById('btn-download-html').addEventListener('click', () => {
+      const d = buildExportData();
+      const blob = new Blob([`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>${escapeHtml(d.prompt.zh)}</title></head><body style="max-width:760px;margin:24px auto;padding:16px;">${buildReportHtml(d)}</body></html>`], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      const objectUrl = URL.createObjectURL(blob);
+      a.href = objectUrl;
+      a.download = `zuowen-${d.prompt.id}.html`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      exportModal.classList.add('hidden');
+      showToast('ดาวน์โหลดเอกสาร HTML เรียบร้อยแล้วครับ', 'success');
+    });
+
+    document.getElementById('btn-download-txt').addEventListener('click', () => {
+      const d = buildExportData();
+      const txt = [
+        `รายงานการเขียนภาษาจีน (起承转合)`,
+        `ผู้เขียน: ${escapeHtml(d.author)} | วันที่: ${escapeHtml(d.timestamp)}`,
+        `หัวข้อ: ${escapeHtml(d.prompt.zh)} (${escapeHtml(d.prompt.th)}) | รวม ${d.counts.total} 字`,
+        ``,
+        `[起] ${escapeHtml(d.content.qi || '-')}`,
+        `[承] ${escapeHtml(d.content.cheng || '-')}`,
+        `[转] ${escapeHtml(d.content.zhuan || '-')}`,
+        `[合] ${escapeHtml(d.content.he || '-')}`,
+        d.ai ? `\nคะแนน AI: ${d.ai.totalScore}/100\nข้อเสนอแนะ: ${(d.ai.suggestions || []).join(' / ')}` : '',
+        `\nเครดิต Gemini สรรสร้าง เพื่อการศึกษาภาษาจีนและพัฒนาเว็บ`,
+      ].join('\n');
+      const a = document.createElement('a');
+      const objectUrl = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' }));
+      a.href = objectUrl;
+      a.download = `zuowen-${d.prompt.id}.txt`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      exportModal.classList.add('hidden');
+      showToast('ดาวน์โหลดเอกสาร TXT เรียบร้อยแล้วครับ', 'success');
+    });
+
+    // Init
+    renderIndexPrompts();
+    navigateTo('index');
+  </script>
+</body>
+</html>
